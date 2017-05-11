@@ -1,4 +1,4 @@
-The new haxe interpreter target, called `eval`, that is now used for macros and `--interp` runs has debugger support built-in. This page describes the protocol used by the debugger so a tool author can implement a frontend for it.
+The new haxe interpreter target, called `eval`, that is now used for macros and `--interp` runs has debugging support built-in. This page describes the protocol used by the debugger so a tool author can implement a frontend for it.
 
 ## Connection
 
