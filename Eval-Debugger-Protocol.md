@@ -150,3 +150,14 @@ Result: a `VarInfo` object describing this variable after the successful change.
 
 ## Events
 
+### Breakpoint stop
+
+Name: `breakpoint_stop`
+
+Result: none
+
+### Exception stop
+
+Name: `exception_stop`
+
+Result: a `{text:String}` object describing the exception that caused the stop.
