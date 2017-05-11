@@ -36,5 +36,68 @@ Argument: `<id>` (breakpoint id returned by the "set breakpoint" command).
 
 Result: `"ok"`
 
+### Continue
+
+Name: `c`
+
+Argument: none
+
+Result: `"ok"`
+
+### Step over (next)
+
+Name: `n`
+
+Argument: none
+
+Result: `"ok"`
+
+### Step in
+
+Name: `s`
+
+Argument: none
+
+Result: `"ok"`
+
+### Step out
+
+Name: `f`
+
+Argument: none
+
+Result: `"ok"`
+
+### Get stacktrace
+
+Name: `w`
+
+Argument: none
+
+Result: array of stack frame information objects with the following structure:
+
+```haxe
+typedef StackFrameInfo = {
+	var id:Int;
+	var name:String;
+	var source:String;
+	var line:Int;
+	var column:Int;
+	var endLine:Int;
+	var endColumn:Int;
+	var artificial:Bool;
+}
+```
+
+## Switch current frame
+
+Name: `frame`
+
+Argument: `<frameId>` (integer id, the value of the field `id` in the `StackFrameInfo` object described above)
+
+Result: `"ok"`
+
+When *stop* happens, the debugger is always at frame `0`, so explicit switching to it is not necessary.
+
 ## Events
 
