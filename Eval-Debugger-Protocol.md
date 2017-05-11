@@ -18,3 +18,15 @@ There are three types of message:
    * `error` - present when command failed. the value of this field is a string containing the error message
  * event - sent from the debugger to the frontend in case of event that happened in the debugger, such as "breakpoint stop". Encoded in a JSON object with a mandatory `event` field, which value is a string containing event name, and optional `result` field, containing additional data about the event. The presense and value of the `result` field depends on the event.
 
+## Commands
+
+### Set breakpoint
+
+Name: `b`
+
+Argument: `<path>:<line>` OR `<path>:<line>:<column>`, where `<path>` is the file path, `<line>` is 1-based line number, `<column>` is 0-based optional column number. If `:<column>` is omitted, the interpreter will stop at any expression on given line.
+
+Result: breakpoint id (integer)
+
+## Events
+
