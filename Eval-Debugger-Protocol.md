@@ -137,7 +137,7 @@ Result: array of `{id:Int, name:String}` objects describing non-empty variable s
 
 ### Get scope variables
 
-Name: `vars_scope`
+Name: `vars`
 
 Argument: `<scopeId>` (the integer id of a variable scope within current frame, returned in the `id` field of the `scopes` request described above)
 
@@ -161,15 +161,15 @@ typedef VarInfo = {
 ```
 *[ebishton: Again, we need some mechanism for packet overflow.]*
 
-### Get inner variables
+### Get the inner structure of a variable
 
-Name: `vars_inner`
+Name: `structure`
 
 Argument: `<accessPath>` (an expression pointing to a specific variable as returned in the `access` field of the `VarInfo` object described above.
 
 Result: array of variable info objects with the structure described as the `VarInfo` object above.
 
-*[ebishton: What is the difference between an inner variable and a scoped one? ]*
+This effectively allows getting the inner structure of a local variable at any level by supplying proper path.
 
 ### Set value
 
