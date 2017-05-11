@@ -131,9 +131,21 @@ Name: `scopes`
 
 Argument: none
 
-Result: array of `{id:Int, name:String}` objects describing non-empty variable scopes for the current frame.
+Result: array of `ScopeInfo` objects describing non-empty variable scopes for the current frame.
 
-*[ebishton:  What are these?  block, local, class, super, global, threads?  I'm unclear on the intended use here.  Why would you need this instead of simply using qualifiers (e.g. this.field, classname.staticfield) ]*
+```haxe
+/** Info about a scope **/
+typedef ScopeInfo = {
+	/** Scope identifier to use for the `vars` request. **/
+	var id:Int;
+	/** Name of the scope (e.g. Locals, Captures, etc) **/
+	var name:String;
+	/** Position information about scope boundaries, if present **/
+	@:optional var pos:{source:String, line:Int, column:Int, endLine:Int, endColumn:Int};
+}
+```
+
+Scopes are created by the eval interpreter for each function and block expression. This function returns only ones containing variables.
 
 ### Get scope variables
 
