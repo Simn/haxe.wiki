@@ -6,9 +6,7 @@ Debugger interacts with the frontend by connecting to a TCP port supplied throug
 
 ## Packet format
 
-Frontend and debugger send and receive messages to each other using the following simple packet format: `<len><body>`, where `<len>` is the length of the following `<body>`, encoded as *16-bit little-endian unsigned integer*. The format of the `<body>` depends on the type of the message, which are described below.
-
-*[ebishton: Is `<len>` a byte count, or a character count?  16-bit characters?  What is the encoding?]*
+Frontend and debugger send and receive messages to each other using the following simple packet format: `<len><body>`, where `<len>` is the byte length of the following `<body>`, encoded as *16-bit little-endian unsigned integer*. The format of the `<body>` depends on the type of the message, which are described below, but it's always textual, and when encoding into a packet, utf8 encoding is used, so `<len>` represent a number of bytes of a utf-8 encoded `<body>` data.
 
 ## Message types
 
