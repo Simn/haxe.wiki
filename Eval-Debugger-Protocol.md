@@ -7,3 +7,14 @@ Debugger interacts with the frontend by connecting to a TCP port supplied throug
 ## Packet format
 
 Frontend and debugger send and receive messages to each other using the following simple packet format: `<len><body>`, where `<len>` is the length of the following `<body>`, encoded as *16-bit little-endian unsigned integer*. The format of the `<body>` depends on the type of the message, which are described below.
+
+## Message types
+
+There are three types of message:
+
+ * command - sent from the frontend to the debugger in a format `<cmd> <arg>`, where `<cmd>` is one of the commands supported by the debugger, and `<arg>` is the argument for that command. Argument format depends on the command and can be missing when command supports no arguments.
+ * result - a response to a command, sent from the debugger to the frontend immediately in response to command execution. Encoded in JSON object with one of the following fields:
+   * `result` - present when command is successful. the value of this field depends on the command
+   * `error` - present when command failed. the value of this field is a string containing the error message
+ * event - sent from the debugger to the frontend in case of event that happened in the debugger, such as "breakpoint stop". Encoded in a JSON object with a mandatory `event` field, which value is a string containing event name, and optional `result` field, containing additional data about the event. The presense and value of the `result` field depends on the event.
+
