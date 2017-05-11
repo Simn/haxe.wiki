@@ -8,6 +8,8 @@ Debugger interacts with the frontend by connecting to a TCP port supplied throug
 
 Frontend and debugger send and receive messages to each other using the following simple packet format: `<len><body>`, where `<len>` is the length of the following `<body>`, encoded as *16-bit little-endian unsigned integer*. The format of the `<body>` depends on the type of the message, which are described below.
 
+*[ebishton: Is `<len>` a byte count, or a character count?  16-bit characters?  What is the encoding?]*
+
 ## Message types
 
 There are three types of message:
@@ -16,9 +18,17 @@ There are three types of message:
  * result - a response to a command, sent from the debugger to the frontend immediately in response to command execution. Encoded in JSON object with one of the following fields:
    * `result` - present when command is successful. the value of this field depends on the command
    * `error` - present when command failed. the value of this field is a string containing the error message
- * event - sent from the debugger to the frontend in case of event that happened in the debugger, such as "breakpoint stop". Encoded in a JSON object with a mandatory `event` field, which value is a string containing event name, and optional `result` field, containing additional data about the event. The presense and value of the `result` field depends on the event.
+ * event - sent from the debugger to the frontend in case of event that happened in the debugger, such as "breakpoint stop". Encoded in a JSON object with a mandatory `event` field, which value is a string containing event name, and optional `result` field, containing additional data about the event. The presence and value of the `result` field depends on the event.
+
+*[ebishton: Since the `result` and `event` are encoded in JSON, I think the command should be, too.  Is there any reason (other than you've already implemented it) not to make this internally consistent?]*
+
+*[ebishton: Can we have a nice example of the JSON, like you did below under #vars_scope? ]*
 
 ## Commands
+
+*[ebishton: Each command should have an ID assigned to it.  Generally implemented on the GUI/user side as a monotonically increasing counter.  This ID will be returned in the result.  This is so that the GUI can match up asynchronous results.  There should be no requirement that the (application-side) debugger return data in a specific order.  Particularly when there is a race condition between breakpoint stops and user-requested pausing.]*
+
+*[ebishton: We are also missing thread commands: list.  We can probably resist adding others by putting adding thread IDs to the other commands (like Get stack trace, continue, step, etc.). ]*
 
 ### Set breakpoint
 
@@ -26,7 +36,11 @@ Name: `b`
 
 Argument: `<path>:<line>` OR `<path>:<line>:<column>`, where `<path>` is the file path, `<line>` is 1-based line number, `<column>` is 0-based optional column number. If `:<column>` is omitted, the interpreter will stop at any expression on given line.
 
+*[ebishton: Let's be consistent.  IMO, users -- even developers --  are used to thinking of line and columns as 1-based.]*
+
 Result: breakpoint id (integer)
+
+*[ebishton: We will very quickly need a way to set conditions on breakpoints as well. ]*
 
 ### Delete breakpoint
 
@@ -35,6 +49,8 @@ Name: `d`
 Argument: `<id>` (breakpoint id returned by the "set breakpoint" command).
 
 Result: `"ok"`
+
+*[ebishton: Need a "list breakpoints" command.]*
 
 ### Continue
 
@@ -52,6 +68,8 @@ Argument: none
 
 Result: `"ok"`
 
+*[ebishton: Perhaps the result from step over/in/out should include the top if the stack, given that each step is implicitly a breakpoint, and the first thing that any GUI is going to do is request the stack state and the top frame. ]*
+
 ### Step in
 
 Name: `s`
@@ -67,6 +85,10 @@ Name: `f`
 Argument: none
 
 Result: `"ok"`
+
+*[ebishton: Need a "halt" or "pause" command. ]*
+
+*[ebishton: Maybe "kill" and "restart" commands? ]*
 
 ### Get stacktrace
 
@@ -89,6 +111,8 @@ typedef StackFrameInfo = {
 }
 ```
 
+*[ebishton: Need a mechanism for continuance when the array (or even a single frame) exceeds the maximum packet size. ]*
+
 ### Switch current frame
 
 Name: `frame`
@@ -99,6 +123,8 @@ Result: `"ok"`
 
 When *stop* happens, the debugger is always at frame `0`, so explicit switching to it is not necessary.
 
+*[ebishton: I'm not sure why the debug server needs to track this state.  The GUI/CLI can keep track of this by itself.  If a particular stack frame is needed in order to inspect variables, then I would expect that frame ID to be included in the "evaluate expression" command.  Oh, yeah.  We need one of those, too. ]*
+
 ### Get variable scopes
 
 Name: `scopes`
@@ -106,6 +132,8 @@ Name: `scopes`
 Argument: none
 
 Result: array of `{id:Int, name:String}` objects describing non-empty variable scopes for the current frame.
+
+*[ebishton:  What are these?  block, local, class, super, global, threads?  I'm unclear on the intended use here.  Why would you need this instead of simply using qualifiers (e.g. this.field, classname.staticfield) ]*
 
 ### Get scope variables
 
@@ -131,6 +159,7 @@ typedef VarInfo = {
 	var access:String;
 }
 ```
+*[ebishton: Again, we need some mechanism for packet overflow.]*
 
 ### Get inner variables
 
@@ -140,11 +169,13 @@ Argument: `<accessPath>` (an expression pointing to a specific variable as retur
 
 Result: array of variable info objects with the structure described as the `VarInfo` object above.
 
+*[ebishton: What is the difference between an inner variable and a scoped one? ]*
+
 ### Set value
 
 Name: `s`
 
-Argument: `<accessPath> = <value>`, where `accessPath` is an expression poininng to a specific variable as returned in the `access` field of the `VarInfo` object described above, and `value` is a value expression supported by Haxe.
+Argument: `<accessPath> = <value>`, where `accessPath` is an expression pointing to a specific variable as returned in the `access` field of the `VarInfo` object described above, and `value` is a value expression supported by Haxe.
 
 Result: a `VarInfo` object describing this variable after the successful change.
 
