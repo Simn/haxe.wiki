@@ -111,6 +111,8 @@ typedef StackFrameInfo = {
 
 *[ebishton: Need a mechanism for continuance when the array (or even a single frame) exceeds the maximum packet size. ]*
 
+*[ebishton: Also need to deal with incorrect state.  For example, a stack is requested but the app/thread is not stopped. ]*
+
 ### Switch current frame
 
 Name: `frame`
