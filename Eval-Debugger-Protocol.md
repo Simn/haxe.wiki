@@ -28,5 +28,13 @@ Argument: `<path>:<line>` OR `<path>:<line>:<column>`, where `<path>` is the fil
 
 Result: breakpoint id (integer)
 
+### Delete breakpoint
+
+Name: `d`
+
+Argument: `<id>` (breakpoint id returned by the "set breakpoint" command).
+
+Result: `"ok"`
+
 ## Events
 
