@@ -89,7 +89,7 @@ typedef StackFrameInfo = {
 }
 ```
 
-## Switch current frame
+### Switch current frame
 
 Name: `frame`
 
@@ -98,6 +98,47 @@ Argument: `<frameId>` (integer id, the value of the field `id` in the `StackFram
 Result: `"ok"`
 
 When *stop* happens, the debugger is always at frame `0`, so explicit switching to it is not necessary.
+
+### Get variable scopes
+
+Name: `scopes`
+
+Argument: none
+
+Result: array of `{id:Int, name:String}` objects describing non-empty variable scopes for the current frame.
+
+### Get scope variables
+
+Name: `vars_scope`
+
+Argument: `<scopeId>` (the integer id of a variable scope within current frame, returned in the `id` field of the `scopes` request described above)
+
+Result: array of variable info objects with the following structure:
+
+```haxe
+typedef VarInfo = {
+	/** Variable/field name, for array elements or enum ctor arguments looks like `[0]` **/
+	var name:String;
+	/** Value type **/
+	var type:String;
+	/** Current value to display (structured child values are rendered with `...`) **/
+	var value:String;
+	/** True if this variable is structured, meaning that we can request "subvariables" (fields/elements) **/
+	var structured:Bool;
+	/** Access expression used to reference this variable.
+	    For scope-level vars it's the same as name, for child vars it's an expression like `a.b[0].c[1]`.
+	**/
+	var access:String;
+}
+```
+
+### Get inner variables
+
+Name: `vars_inner`
+
+Argument: `<accessPath>` (an expression pointing to a specific variable as returned in the `access` field of the `VarInfo` object described above.
+
+Result: array of variable info objects with the structure described as the `VarInfo` object above.
 
 ## Events
 
