@@ -140,5 +140,13 @@ Argument: `<accessPath>` (an expression pointing to a specific variable as retur
 
 Result: array of variable info objects with the structure described as the `VarInfo` object above.
 
+### Set value
+
+Name: `s`
+
+Argument: `<accessPath> = <value>`, where `accessPath` is an expression poininng to a specific variable as returned in the `access` field of the `VarInfo` object described above, and `value` is a value expression supported by Haxe.
+
+Result: a `VarInfo` object describing this variable after the successful change.
+
 ## Events
 
