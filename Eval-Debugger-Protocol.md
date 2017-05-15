@@ -21,59 +21,59 @@ The protocol is based on the [JSON-RPC 2.0](http://www.jsonrpc.org/specification
 
 ### Set breakpoint
 
-Name: `b`
+Name: `setBreakpoint`
 
-Argument: `<path>:<line>` OR `<path>:<line>:<column>`, where `<path>` is the file path, `<line>` is 1-based line number, `<column>` is 0-based optional column number. If `:<column>` is omitted, the interpreter will stop at any expression on given line.
+Params: `{file:String, line:Int, ?column:Int}`. Line is 1-based line-number, column is optional 0-based column number (if omitted, the interpreter will stop at any expression on given line).
 
 *[ebishton: Let's be consistent.  IMO, users -- even developers --  are used to thinking of line and columns as 1-based.]*
 
-Result: breakpoint id (integer)
+Result: `{id:Int}`. Returns `id` of a created breakpoint.
 
 *[ebishton: We will very quickly need a way to set conditions on breakpoints as well. ]*
 
-### Delete breakpoint
+### Remove breakpoint
 
-Name: `d`
+Name: `removeBreakpoint`
 
-Argument: `<id>` (breakpoint id returned by the "set breakpoint" command).
+Argument: `{id:Int}` (breakpoint id returned by the "set breakpoint" command).
 
-Result: `"ok"`
+Result: `null`
 
 *[ebishton: Need a "list breakpoints" command.]*
 
 ### Continue
 
-Name: `c`
+Name: `continue`
 
 Argument: none
 
-Result: `"ok"`
+Result: `null`
 
 ### Step over (next)
 
-Name: `n`
+Name: `next`
 
 Argument: none
 
-Result: `"ok"`
+Result: `null`
 
 *[ebishton: Perhaps the result from step over/in/out should include the top if the stack, given that each step is implicitly a breakpoint, and the first thing that any GUI is going to do is request the stack state and the top frame. ]*
 
 ### Step in
 
-Name: `s`
+Name: `stepIn`
 
 Argument: none
 
-Result: `"ok"`
+Result: `null`
 
 ### Step out
 
-Name: `f`
+Name: `stepOut`
 
 Argument: none
 
-Result: `"ok"`
+Result: `null`
 
 *[ebishton: Need a "halt" or "pause" command. ]*
 
@@ -81,11 +81,11 @@ Result: `"ok"`
 
 ### Get stacktrace
 
-Name: `w`
+Name: `stackTrace`
 
 Argument: none
 
-Result: array of stack frame information objects with the following structure:
+Result: `Array<StackFrameInfo>`. Array of stack frame information objects with the following structure:
 
 ```haxe
 typedef StackFrameInfo = {
@@ -106,11 +106,11 @@ typedef StackFrameInfo = {
 
 ### Switch current frame
 
-Name: `frame`
+Name: `switchFrame`
 
-Argument: `<frameId>` (integer id, the value of the field `id` in the `StackFrameInfo` object described above)
+Argument: `{id:Int}` (id, the value of the field `id` in the `StackFrameInfo` object described above)
 
-Result: `"ok"`
+Result: `null`
 
 When *stop* happens, the debugger is always at frame `0`, so explicit switching to it is not necessary.
 
@@ -118,11 +118,11 @@ When *stop* happens, the debugger is always at frame `0`, so explicit switching 
 
 ### Get variable scopes
 
-Name: `scopes`
+Name: `getScopes`
 
 Argument: none
 
-Result: array of `ScopeInfo` objects describing non-empty variable scopes for the current frame.
+Result: `Array<ScopeInfo>`. Array of objects describing non-empty variable scopes for the current frame.
 
 ```haxe
 /** Info about a scope **/
@@ -140,11 +140,11 @@ Scopes are created by the eval interpreter for each function and block expressio
 
 ### Get scope variables
 
-Name: `vars`
+Name: `getScopeVariables`
 
-Argument: `<scopeId>` (the integer id of a variable scope within current frame, returned in the `id` field of the `scopes` request described above)
+Argument: `{id:Int}` (the id of a variable scope within current frame, returned in the `id` field of the `scopes` request described above)
 
-Result: array of variable info objects with the following structure:
+Result: `Array<VarInfo>`. Array of variable info objects with the following structure:
 
 ```haxe
 typedef VarInfo = {
@@ -166,32 +166,32 @@ typedef VarInfo = {
 
 ### Get the inner structure of a variable
 
-Name: `structure`
+Name: `getStructure`
 
-Argument: `<accessPath>` (an expression pointing to a specific variable as returned in the `access` field of the `VarInfo` object described above.
+Argument: `{expr:String}` (an expression pointing to a specific variable as returned in the `access` field of the `VarInfo` object described above.
 
-Result: array of variable info objects with the structure described as the `VarInfo` object above.
+Result: `Array<VarInfo>`. Array of variable info objects with the structure described as the `VarInfo` object above.
 
 This effectively allows getting the inner structure of a local variable at any level by supplying proper path.
 
 ### Set value
 
-Name: `s`
+Name: `setVariable`
 
-Argument: `<accessPath> = <value>`, where `accessPath` is an expression pointing to a specific variable as returned in the `access` field of the `VarInfo` object described above, and `value` is a value expression supported by Haxe.
+Argument: `{expr:String, value:String}`, where `expr` is an expression pointing to a specific variable as returned in the `access` field of the `VarInfo` object described above, and `value` is a value expression supported by Haxe.
 
-Result: a `VarInfo` object describing this variable after the successful change.
+Result: `VarInfo`. Object describing this variable after the successful change.
 
 ## Events
 
 ### Breakpoint stop
 
-Name: `breakpoint_stop`
+Name: `breakpointStop`
 
 Result: none
 
 ### Exception stop
 
-Name: `exception_stop`
+Name: `exceptionStop`
 
-Result: a `{text:String}` object describing the exception that caused the stop.
+Result: `{text:String}`. Object describing the exception that caused the stop.
