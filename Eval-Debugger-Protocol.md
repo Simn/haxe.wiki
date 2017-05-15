@@ -12,7 +12,6 @@ Frontend and debugger send and receive messages to each other using the followin
 
 The protocol is based on the [JSON-RPC 2.0](http://www.jsonrpc.org/specification) with the following considerations:
 
- * `id` of a request is always integer
  * batch requests are not supported
 
 ## Commands
