@@ -6,25 +6,16 @@ Debugger interacts with the frontend by connecting to a TCP port supplied throug
 
 ## Packet format
 
-Frontend and debugger send and receive messages to each other using the following simple packet format: `<len><body>`, where `<len>` is the byte length of the following `<body>`, encoded as *16-bit little-endian unsigned integer*. The format of the `<body>` depends on the type of the message, which are described below, but it's always textual, and when encoding into a packet, utf8 encoding is used, so `<len>` represent a number of bytes of a utf-8 encoded `<body>` data.
+Frontend and debugger send and receive messages to each other using the following simple packet format: `<len><body>`, where `<len>` is the byte length of the following `<body>`, encoded as *16-bit little-endian unsigned integer*. The `<body>` is a JSON-encoded message, encoded to bytes using UTF-8 encoding. So `<len>` represents the number of bytes of a utf-8 encoded json string in the `<body>`.
 
-## Message types
+## Base protocol
 
-There are three types of message:
+The protocol is based on the [JSON-RPC 2.0](http://www.jsonrpc.org/specification) with the following considerations:
 
- * command - sent from the frontend to the debugger in a format `<cmd> <arg>`, where `<cmd>` is one of the commands supported by the debugger, and `<arg>` is the argument for that command. Argument format depends on the command and can be missing when command supports no arguments.
- * result - a response to a command, sent from the debugger to the frontend immediately in response to command execution. Encoded in JSON object with one of the following fields:
-   * `result` - present when command is successful. the value of this field depends on the command
-   * `error` - present when command failed. the value of this field is a string containing the error message
- * event - sent from the debugger to the frontend in case of event that happened in the debugger, such as "breakpoint stop". Encoded in a JSON object with a mandatory `event` field, which value is a string containing event name, and optional `result` field, containing additional data about the event. The presence and value of the `result` field depends on the event.
-
-*[ebishton: Since the `result` and `event` are encoded in JSON, I think the command should be, too.  Is there any reason (other than you've already implemented it) not to make this internally consistent?]*
-
-*[ebishton: Can we have a nice example of the JSON, like you did below under #vars_scope? ]*
+ * `id` of a request is always integer
+ * batch requests are not supported
 
 ## Commands
-
-*[ebishton: Each command should have an ID assigned to it.  Generally implemented on the GUI/user side as a monotonically increasing counter.  This ID will be returned in the result.  This is so that the GUI can match up asynchronous results.  There should be no requirement that the (application-side) debugger return data in a specific order.  Particularly when there is a race condition between breakpoint stops and user-requested pausing.]*
 
 *[ebishton: We are also missing thread commands: list.  We can probably resist adding others by putting adding thread IDs to the other commands (like Get stack trace, continue, step, etc.). ]*
 
