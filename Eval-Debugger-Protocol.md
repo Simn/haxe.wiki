@@ -6,7 +6,7 @@ Debugger interacts with the frontend by connecting to a TCP port supplied throug
 
 ## Packet format
 
-Frontend and debugger send and receive messages to each other using the following simple packet format: `<len><body>`, where `<len>` is the byte length of the following `<body>`, encoded as *16-bit little-endian unsigned integer*. The `<body>` is a JSON-encoded message, encoded to bytes using UTF-8 encoding. So `<len>` represents the number of bytes of a utf-8 encoded json string in the `<body>`.
+Frontend and debugger send and receive messages to each other using the following simple packet format: `<len><body>`, where `<len>` is the byte length of the following `<body>`, encoded as *16-bit little-endian unsigned integer*. The `<body>` is a JSON-encoded message, encoded to bytes using UTF-8 encoding. So `<len>` represents the number of bytes of a utf-8 encoded json string of the `<body>`.
 
 ## Base protocol
 
