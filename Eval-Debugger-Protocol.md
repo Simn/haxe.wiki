@@ -40,6 +40,18 @@ Result: `null`
 
 *[ebishton: Need a "list breakpoints" command.]*
 
+### Set breakpoints for file
+
+Name: `setBreakpoints`
+
+Argument: `{file:String, breakpoints:Array<{line:Int, ?column:Int}>}`.
+
+Result: `Array<{id:Int}>` (array of the breakpoint ids in the same order as in the argument)
+
+This command replaces all breakpoints for a given file in a single command, clearing all old breakpoints and setting new ones with given coordinates. So, to clear breakpoints for a file, one should pass empty array.
+
+This is useful for editors that manage breakpoint lists themselves, like VS Code.
+
 ### Continue
 
 Name: `continue`
