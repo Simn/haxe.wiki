@@ -10,6 +10,8 @@ Debugger interacts with the frontend by connecting to a TCP port supplied throug
 
 Frontend and debugger send and receive messages to each other using the following simple packet format: `<len><body>`, where `<len>` is the byte length of the following `<body>`, encoded as *16-bit little-endian unsigned integer*. The `<body>` is a JSON-encoded message, encoded to bytes using UTF-8 encoding. So `<len>` represents the number of bytes of a utf-8 encoded json string of the `<body>`.
 
+*[nicolas : saving 2 bytes per packet and limiting the size to 65K is a bad move IMHO. Requiring UTF-8 is also a PITA if we want to send binary data. if the protocol is binary it should use <len:32 bits><body:binary>]*
+
 ## Base protocol
 
 The protocol is based on the [JSON-RPC 2.0](http://www.jsonrpc.org/specification) with the following considerations:
