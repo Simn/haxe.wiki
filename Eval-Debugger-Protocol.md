@@ -26,9 +26,7 @@ The protocol is based on the [JSON-RPC 2.0](http://www.jsonrpc.org/specification
 
 Name: `setBreakpoint`
 
-Params: `{file:String, line:Int, ?column:Int}`. Line is 1-based line-number, column is optional 0-based column number (if omitted, the interpreter will stop at any expression on given line).
-
-*[ebishton: Let's be consistent.  IMO, users -- even developers --  are used to thinking of line and columns as 1-based.]*
+Params: `{file:String, line:Int, ?column:Int}`. Line and column are 1-based. If column is omitted, the interpreter will stop at the first expression on given line.
 
 Result: `{id:Int}`. Returns `id` of a created breakpoint.
 
